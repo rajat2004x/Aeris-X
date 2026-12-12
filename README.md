@@ -147,13 +147,10 @@ Mean RUL baseline: 48.9.
 
 ### Temporal Deep Learning — Step 8
 
-The Transformer temporal model achieved:
-
-| Metric | Result |
-|---|---:|
-| MAE | 17.2109 |
-| RMSE | 24.5902 |
-| PHM Score | 61942.23 |
+| Transformer validation run | MAE | RMSE | PHM score |
+|---|---:|---:|---:|
+| CPU | 17.2109 | 24.5902 | 98,955.54 |
+| GPU | 17.7934 | 25.1233 | 61,942.23 |
 
 ### Health-State Estimation — Step 12
 
@@ -184,7 +181,7 @@ The anomaly detection experiments identified weak detection performance and limi
 
 LSTM and GRU experiments were implemented and evaluated against the Transformer baseline.
 
-Neither model established a better overall candidate. GRU remains a compact alternative worth documenting.
+LSTM was selected for FD001 engine-endpoint RUL estimation. Across three training seeds, it averaged 13.34 cycles MAE on the 100 official test engines. [Step 13 final comparison](reports/experiments/step13_final/report.md)
 
 **Research integrity:** Negative findings, cross-domain degradation, false positives, and detector limitations are preserved in the experiment reports.
 
@@ -198,7 +195,6 @@ AERIS-X/
 │
 ├── data/                     # Dataset-related resources
 │
-├── models/                   # Model artifacts and interfaces
 │
 ├── reports/
 │   └── experiments/
@@ -239,7 +235,7 @@ AERIS-X/
 │
 ├── tests/                    # Automated tests
 ├── .gitattributes            # Git LFS configuration
-├── pyproject.toml            # Project configuration
+├── requirements.txt          # Python dependencies
 └── README.md
 ```
 
@@ -277,19 +273,18 @@ python -m venv .venv
 
 ### Install dependencies
 
-Install dependencies using the repository's dependency configuration. For example, if the project is configured for editable installation:
-
-```bash
-pip install -e .
+```powershell
+python -m pip install -r requirements.txt
 ```
-
-If optional development dependencies are defined separately, install those according to the project configuration.
 
 ### Run tests
 
-```bash
-pytest
+```powershell
+$env:PYTHONPATH = 'src'
+python -m pytest -q
 ```
+
+The full suite uses local datasets. For FD001, place the five tracked files from `notebooks/data/processed/cmapss_fd001` in `data/processed/cmapss_fd001`. Put the raw C-MAPSS files under `data/raw` and the SMAP/MSL telemetry package under `data/raw/SMAP_MSL`. The Step 9 comparison test also requires the local Step 7 Random Forest checkpoint. See the [continuation audit](docs/continuation-audit.md) for the baseline and Step 13 results.
 
 ### Validate project roadmap
 
@@ -338,7 +333,7 @@ The project roadmap tracks completed milestones, the current research milestone,
 | 10–10.2 | Sensor health and FDI | Completed |
 | 11 | Anomaly detection | Completed |
 | 12 | Health-state estimation and generalization | Completed |
-| 13 | LSTM / GRU evaluation | Research implemented; formal roadmap gate pending |
+| 13 | LSTM / GRU evaluation | Completed |
 | 14–16 | Platform and intelligence development | Implemented work exists; roadmap gates pending |
 | 17–30 | Future development | Blocked pending earlier gates |
 
@@ -353,7 +348,7 @@ Current limitations include:
 - Cross-dataset generalization remains challenging.
 - Sensor fault detection produces false positives.
 - Anomaly detection performance requires further improvement.
-- LSTM and GRU have not demonstrated superiority over the Transformer baseline.
+- The Step 13 model selection covers FD001 engine endpoints. Transfer to other datasets requires separate evaluation.
 - Some intelligence components remain experimental.
 - Production deployment, database validation, and operational integration require further verification.
 - N-CMAPSS data acquisition remains unresolved.

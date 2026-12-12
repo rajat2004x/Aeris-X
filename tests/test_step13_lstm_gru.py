@@ -42,3 +42,24 @@ def test_registry_shape_if_present():
     if path.exists():
         payload = json.loads(path.read_text(encoding="utf-8"))
         assert "experiments" in payload
+
+
+def test_final_fd001_results_match_engine_predictions():
+    import pandas as pd
+    from aeris.evaluation.metrics import phm_score, root_mean_squared_error
+
+    for seed in (42, 43, 44):
+        directory = Path("reports/experiments/step13_final") / str(seed)
+        metrics = json.loads((directory / "holdout_metrics.json").read_text())
+        predictions = pd.read_csv(directory / "holdout_predictions.csv")
+        assert predictions.engine.tolist() == list(range(1, 101))
+        assert metrics["engine_count"] == 100
+        for model in ("Transformer", "LSTM", "GRU"):
+            row = metrics["results"][model]
+            targets = predictions.actual_rul
+            predicted = predictions[model]
+            np.testing.assert_allclose(
+                [row["mae"], row["rmse"], row["phm"]],
+                [mean_absolute_error(targets, predicted), root_mean_squared_error(targets, predicted),
+                 phm_score(targets, predicted)],
+            )

@@ -144,10 +144,16 @@ class TransformerRegressor(nn.Module):
         dim_feedforward: int = 128,
         dropout: float = 0.1,
         max_length: int = 30,
+        pooling_stride: int = 1,
+        output_scale: float = 1.0,
     ) -> None:
         super().__init__()
         if d_model % nhead:
             raise ValueError("d_model must be divisible by nhead.")
+        if not 1 <= pooling_stride <= max_length or output_scale <= 0:
+            raise ValueError('Invalid pooling stride or output scale.')
+        self.pooling_stride = pooling_stride
+        self.output_scale = output_scale
         self.projection = nn.Linear(input_size, d_model)
         self.position = PositionalEncoding(d_model, max_length)
         layer = nn.TransformerEncoderLayer(
@@ -162,5 +168,8 @@ class TransformerRegressor(nn.Module):
         self.head = nn.Linear(d_model, 1)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.pooling_stride > 1:
+            x = nn.functional.avg_pool1d(x.transpose(1, 2), self.pooling_stride,
+                                         ceil_mode=True).transpose(1, 2)
         encoded = self.encoder(self.position(self.projection(x)))
-        return self.head(encoded[:, -1, :]).squeeze(-1)
+        return self.head(encoded[:, -1, :]).squeeze(-1) * self.output_scale

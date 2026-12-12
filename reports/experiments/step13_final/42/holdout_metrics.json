@@ -1,0 +1,40 @@
+{
+  "device": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+  "pytorch": "2.11.0+cu128",
+  "engine_count": 100,
+  "short_engines_excluded": [],
+  "raw_sha256": {
+    "train_FD001.txt": "b26c80e34451ffeb0f80e878a37c078c733539dc43c40283ef3aedb389c113d4",
+    "test_FD001.txt": "df6fbba80b3ad86b89c911faa389faecab99a719f2f8a52a065e01077ab5ee76",
+    "RUL_FD001.txt": "8110d1571bc63a3d071f1a16da4befafcb4274bce76f04167ee827cb60bf8d48"
+  },
+  "results": {
+    "Transformer": {
+      "mae": 16.216131035089493,
+      "rmse": 21.654314202332916,
+      "phm": 1464.029894113652,
+      "parameters": 68033,
+      "median_batch_one_ms": 3.369600002770312,
+      "peak_cuda_allocated_bytes": 9908736,
+      "checkpoint_sha256": "5de29d925d138744b95c60e75c13a9f3732423649883d2c41e5962eb183b3193"
+    },
+    "LSTM": {
+      "mae": 13.438793225288391,
+      "rmse": 17.860914679735632,
+      "phm": 803.4023281470647,
+      "parameters": 20801,
+      "median_batch_one_ms": 1.2820499832741916,
+      "peak_cuda_allocated_bytes": 18301440,
+      "checkpoint_sha256": "0b1f17688caa95a08d71b13695f44545c550570de6b9df164236b6a2615d1203"
+    },
+    "GRU": {
+      "mae": 13.307269439697265,
+      "rmse": 17.905928011873556,
+      "phm": 849.5861503510441,
+      "parameters": 15617,
+      "median_batch_one_ms": 1.116850005928427,
+      "peak_cuda_allocated_bytes": 18220032,
+      "checkpoint_sha256": "ad0eabefef5479afc45e28b1094266a9096dae431d51469f49857c06d0fb028f"
+    }
+  }
+}

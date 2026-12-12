@@ -21,7 +21,7 @@ jobs:
       - run: python -m pytest tests/test_phase14a_foundation.py tests/test_phase14b_integration.py tests/test_phase14c_telemetry.py tests/test_phase14d_operational.py tests/test_phase14e_monitoring.py tests/test_phase15_runtime.py -q
       - run: alembic upgrade head
       - run: python scripts/validate_roadmap.py
-      - run: python scripts/check_build_gate.py 13
+      - run: python scripts/check_build_gate.py 14
       - name: Verify protected paths are unchanged
         shell: bash
         run: |

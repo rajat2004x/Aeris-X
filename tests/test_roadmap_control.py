@@ -11,14 +11,16 @@ from check_build_gate import check
 from validate_roadmap import validate
 
 
-def test_step_13_is_current_and_allowed():
+def test_step_14_follows_completed_step_13():
     assert validate()[0]
-    assert json.loads((ROOT / ".aeris/state.json").read_text())["current_step"] == "13"
-    assert check("13")[0]
+    state = json.loads((ROOT / ".aeris/state.json").read_text())
+    assert "13" in state["completed_steps"]
+    assert state["current_step"] == "14"
+    assert check("14")[0]
 
 
 def test_future_steps_are_blocked():
-    assert not check("14")[0]
+    assert not check("15")[0]
 
 
 def test_historical_steps_do_not_advance_state():
@@ -37,7 +39,7 @@ def test_invalid_state_fails(tmp_path):
     original = state_path.read_text(encoding="utf-8")
     try:
         state = json.loads(original)
-        state["current_step"] = "14"
+        state["current_step"] = "15"
         state_path.write_text(json.dumps(state), encoding="utf-8")
         assert not validate()[0]
     finally:
