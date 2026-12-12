@@ -43,7 +43,10 @@ def test_domain_contracts_validate():
 def test_configuration_is_environment_driven(monkeypatch):
     monkeypatch.setenv("AERIS_APP_NAME", "Test App")
     assert Settings().app_name == "Test App"
-    assert Settings().database_url.endswith("localhost:5432/aeris")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    assert Settings(_env_file=None).database_url == "postgresql+psycopg://localhost:5432/aeris"
+    monkeypatch.setenv("DATABASE_URL", "sqlite:///ci_migration.db")
+    assert Settings(_env_file=None).database_url == "sqlite:///ci_migration.db"
 
 
 def test_unconfigured_capability_is_explicit():
