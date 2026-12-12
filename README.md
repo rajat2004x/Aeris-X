@@ -135,6 +135,27 @@ N-CMAPSS acquisition remains subject to data-access availability.
 
 The following results are recorded from the project's experiments. They represent specific evaluation settings, not universal performance guarantees.
 
+### Latest benchmark — remaining useful life at the final observed cycle
+
+Across **707 official C-MAPSS test engines**, the history Transformer reduced mean absolute error from **15.00 to 11.15 cycles** (25.6%). Each engine contributes one prediction at its last observed cycle, and each prediction is the average of three training seeds. The pooled MAE weights each engine equally, so the larger FD002 and FD004 test sets contribute more to it.
+
+| Dataset | Test engines | Previous MAE | History Transformer MAE | MAE reduction | RMSE | PHM score |
+|---|---:|---:|---:|---:|---:|---:|
+| FD001 | 100 | 13.83 | **8.91** | 35.6% | 13.57 | 479.80 |
+| FD002 | 259 | 15.92 | **12.21** | 23.4% | 19.55 | 2,980.86 |
+| FD003 | 100 | 13.30 | **9.43** | 29.1% | 14.86 | 1,268.04 |
+| FD004 | 248 | 15.19 | **11.66** | 23.2% | 17.59 | 1,815.39 |
+
+MAE measures the average absolute error in remaining cycles. RMSE gives larger misses more weight. The PHM score sums asymmetric penalties across engines, with a higher penalty for overestimating remaining life. Lower values are better for all three metrics. Compare PHM scores within the same dataset because the total depends on the number of engines.
+
+**Comparison.** The previous MAE is the lowest test MAE achieved by a Transformer in the preceding four-dataset experiment on that dataset. FD001 uses the earlier baseline ensemble. FD002, FD003 and FD004 use the earlier condition-aware ensemble with engine age and a 170-cycle training cap. All four new ensembles improved MAE, RMSE and PHM against their respective references. The verified results also give paired 95% bootstrap intervals for the MAE gain, calculated by resampling the test engines 5,000 times. [Previous models and scores](reports/experiments/step14_four_datasets/comparison.csv) · [Verified comparison and intervals](reports/experiments/step14_history/verified_comparison.csv)
+
+**What the model sees.** At each prediction point, it uses the current cycle and a history of 15 sensors. Short- and long-term exponential averages (8- and 35-cycle spans) capture recent changes and slower degradation. Their difference and the change from each engine’s initial sensor levels provide additional inputs. The Transformer reads eight observations spaced five cycles apart. All features use telemetry available by the prediction cycle. FD002 and FD004 also use sensor scaling within six operating-condition clusters fitted on training engines.
+
+**How the models were selected.** Each dataset has its own model and preprocessing. Approximately 80% of its training engines were used for fitting and 20% for development. Three candidate training horizons included endpoints with up to 125, 150 or 170 remaining cycles. Development MAE selected 170 cycles on all four datasets. The final ensembles average seeds 42, 43 and 44 and are scored against the official uncapped RUL labels. Results describe endpoint forecasting within each dataset. Cross-dataset transfer, very early-life predictions and performance on independent fleets require separate evaluation. The official test sets have been used in earlier research rounds. [Experiment protocol](reports/experiments/step14_history/report.md)
+
+**Inspect an individual result.** Each dataset directory contains one prediction row per test engine, the actual RUL, three seed predictions and their ensemble average. The adjacent training manifest identifies the selected checkpoints and development engines. [FD001 predictions](reports/experiments/step14_history/FD001/predictions.csv) · [FD002 predictions](reports/experiments/step14_history/FD002/predictions.csv) · [FD003 predictions](reports/experiments/step14_history/FD003/predictions.csv) · [FD004 predictions](reports/experiments/step14_history/FD004/predictions.csv)
+
 ### Classical ML Benchmark — Step 7
 
 | Model | MAE |
@@ -181,7 +202,7 @@ The anomaly detection experiments identified weak detection performance and limi
 
 LSTM and GRU experiments were implemented and evaluated against the Transformer baseline.
 
-LSTM was selected for FD001 engine-endpoint RUL estimation. Across three training seeds, it averaged 13.34 cycles MAE on the 100 official test engines. [Step 13 final comparison](reports/experiments/step13_final/report.md)
+In the Step 13 comparison, LSTM was selected for FD001 engine-endpoint RUL estimation. Across three training seeds, it averaged 13.34 cycles MAE on the 100 official test engines. [Step 13 final comparison](reports/experiments/step13_final/report.md)
 
 **Research integrity:** Negative findings, cross-domain degradation, false positives, and detector limitations are preserved in the experiment reports.
 
@@ -206,7 +227,11 @@ AERIS-X/
 │       ├── step12_health_state/
 │       ├── step12_health_state_improvement/
 │       ├── step12_health_state_multidataset/
-│       └── step13_lstm_gru/
+│       ├── step13_lstm_gru/
+│       ├── step13_final/
+│       ├── step14_transformer/
+│       ├── step14_four_datasets/
+│       └── step14_history/
 │
 ├── scripts/                  # Experiment execution scripts
 │
@@ -292,7 +317,22 @@ The full suite uses local datasets. For FD001, place the five tracked files from
 python scripts/validate_roadmap.py
 ```
 
-### Run experiments
+### Reproduce the latest four-dataset benchmark
+
+Place the official training trajectories, test trajectories and test RUL labels for each subset under `data/raw` (for example, `train_FD001.txt`, `test_FD001.txt` and `RUL_FD001.txt`). From the repository root, the following command verifies the saved results against the raw labels and earlier predictions.
+
+```powershell
+python scripts/verify_step14_history.py
+```
+
+To retrain all four ensembles, run the commands below in a separate checkout if you want to preserve the published artifacts. Training writes checkpoints, manifests and predictions under `reports/experiments/step14_history`. The verifier regenerates `verified_comparison.csv`.
+
+```powershell
+python scripts/run_step14_history.py
+python scripts/verify_step14_history.py
+```
+
+### Run earlier experiments
 
 Experiment scripts are available under `scripts/`. For example:
 
@@ -334,7 +374,8 @@ The project roadmap tracks completed milestones, the current research milestone,
 | 11 | Anomaly detection | Completed |
 | 12 | Health-state estimation and generalization | Completed |
 | 13 | LSTM / GRU evaluation | Completed |
-| 14–16 | Platform and intelligence development | Implemented work exists; roadmap gates pending |
+| 14 | Transformer | Current milestone. Four-dataset endpoint benchmark evaluated and verified |
+| 15–16 | Uncertainty estimation and fault diagnosis | Formal milestones pending |
 | 17–30 | Future development | Blocked pending earlier gates |
 
 The roadmap validator is the source of truth for milestone status.
